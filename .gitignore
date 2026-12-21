@@ -1,0 +1,34 @@
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables (keep the example template trackable)
+.env*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local database and uploaded/generated project data
+*.db
+*.sqlite
+*.sqlite3
+storage/project_chroma/
+storage/project_documents/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
