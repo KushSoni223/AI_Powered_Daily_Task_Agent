@@ -8,6 +8,7 @@ import {
   useState,
   ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   User,
@@ -40,8 +41,23 @@ export function AuthProvider({
 }: {
   children: ReactNode;
 }) {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const navigation = window.performance.getEntriesByType(
+      "navigation"
+    )[0] as PerformanceNavigationTiming | undefined;
+
+    if (
+      navigation?.type === "reload" &&
+      window.location.pathname !== "/dashboard" &&
+      sessionStorage.getItem("access_token")
+    ) {
+      router.replace("/dashboard");
+    }
+  }, [router]);
 
   useEffect(() => {
     const restoreSession = async () => {

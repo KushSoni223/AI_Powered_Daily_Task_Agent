@@ -2,10 +2,15 @@
 
 import { FormEvent, useState } from "react";
 import { AlertCircle, Bot, Send, Sparkles, Wrench } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import {
   chatWithAssistant,
   AIChatMessage,
 } from "@/src/features/ai/assistant.service";
+
+function formatAssistantMarkdown(content: string) {
+  return content.replace(/\s+\*\s+(?=\*\*[^*\n]+:\*\*)/g, "\n- ");
+}
 
 export default function AIAssistantPage() {
   const [message, setMessage] = useState("");
@@ -86,7 +91,67 @@ export default function AIAssistantPage() {
                       : "bg-slate-100 text-slate-800"
                   }`}
                 >
-                  {item.content}
+                  {item.role === "assistant" ? (
+                    <ReactMarkdown
+                      components={{
+                        p: ({ children }) => (
+                          <p className="whitespace-pre-wrap">{children}</p>
+                        ),
+                        h1: ({ children }) => (
+                          <h1 className="text-lg font-bold">{children}</h1>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className="text-base font-semibold">{children}</h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className="text-sm font-semibold">{children}</h3>
+                        ),
+                        ul: ({ children }) => (
+                          <ul className="my-2 list-disc space-y-1 pl-5">
+                            {children}
+                          </ul>
+                        ),
+                        ol: ({ children }) => (
+                          <ol className="my-2 list-decimal space-y-1 pl-5">
+                            {children}
+                          </ol>
+                        ),
+                        li: ({ children }) => <li>{children}</li>,
+                        strong: ({ children }) => (
+                          <strong className="font-semibold">{children}</strong>
+                        ),
+                        a: ({ href, children }) => (
+                          <a
+                            href={href}
+                            className="text-blue-700 underline"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {children}
+                          </a>
+                        ),
+                        blockquote: ({ children }) => (
+                          <blockquote className="border-l-2 border-slate-300 pl-3 italic">
+                            {children}
+                          </blockquote>
+                        ),
+                        pre: ({ children }) => (
+                          <pre className="my-2 overflow-x-auto rounded bg-slate-200 p-3">
+                            {children}
+                          </pre>
+                        ),
+                        code: ({ children }) => (
+                          <code className="rounded bg-slate-200 px-1 py-0.5 font-mono text-xs">
+                            {children}
+                          </code>
+                        ),
+                      }}
+                    >
+                      {formatAssistantMarkdown(item.content)}
+                    </ReactMarkdown>
+                  ) : (
+                    item.content
+                  )}
                 </div>
               </div>
             ))

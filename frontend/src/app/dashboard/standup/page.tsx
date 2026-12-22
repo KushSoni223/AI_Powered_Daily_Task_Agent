@@ -43,9 +43,9 @@ export default function StandupPage() {
         <div className="space-y-5">
           <section className="grid gap-4 sm:grid-cols-4">{[
             ["Completed", result.total_completed], ["Focus", result.total_focus_tasks], ["Blocked", result.total_blocked], ["Overdue", result.total_overdue],
-          ].map(([label, value]) => <div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold">{value}</p></div>)}</section>
-          <section className="rounded-xl border border-slate-200 bg-white p-6"><h2 className="font-semibold">Summary</h2><p className="mt-3 text-sm leading-7 text-slate-600">{result.standup_summary}</p></section>
-          {result.recommendations.length > 0 && <section className="rounded-xl border border-slate-200 bg-white p-6"><h2 className="font-semibold">Recommendations</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">{result.recommendations.map((item) => <li key={item}>{item}</li>)}</ul></section>}
+          ].map(([label, value]) => <div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold text-slate-900">{value}</p></div>)}</section>
+          <section className="rounded-xl border border-slate-200 bg-white p-6"><h2 className="font-semibold text-slate-900">Summary</h2><p className="mt-3 text-sm leading-7 text-slate-600">{result.standup_summary}</p></section>
+          {result.recommendations.length > 0 && <section className="rounded-xl border border-slate-200 bg-white p-6"><h2 className="font-semibold text-slate-900">Recommendations</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">{result.recommendations.map((item) => <li key={item}>{item}</li>)}</ul></section>}
         </div>
       )}
     </div>

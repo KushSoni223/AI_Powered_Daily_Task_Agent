@@ -1,5 +1,9 @@
 
 import json
+import logging
+from datetime import date
+
+from google.genai.errors import APIError
 
 from sqlalchemy.orm import Session
 
@@ -11,7 +15,111 @@ from app.schemas.task_recommendations import (
 from app.services.ai_service import AIService
 
 
+logger = logging.getLogger(__name__)
+
+
 class TaskRecommendationService:
+    @staticmethod
+    def _build_local_recommendations(
+        eligible_tasks: list[dict],
+        request: TaskRecommendationRequest,
+    ) -> TaskRecommendationResponse:
+        priority_scores = {
+            "urgent": 40,
+            "high": 30,
+            "medium": 20,
+            "low": 10,
+        }
+
+        def rank_task(task: dict) -> tuple[int, date, int]:
+            due_date = (
+                date.fromisoformat(task["due_date"])
+                if task["due_date"]
+                else date.max
+            )
+            days_until_due = (due_date - request.planning_date).days
+            deadline_score = (
+                60 if days_until_due < 0 else
+                50 if days_until_due == 0 else
+                35 if days_until_due <= 3 else
+                20 if days_until_due <= 7 else 0
+            )
+            status_score = 5 if task["status"] == "in_progress" else 0
+            priority = str(task["priority"]).lower()
+            score = priority_scores.get(priority, priority_scores["medium"])
+            return (-(score + deadline_score + status_score), due_date, task["task_id"])
+
+        sorted_tasks = sorted(eligible_tasks, key=rank_task)
+        remaining_budget = request.available_hours
+        recommendations = []
+
+        for task in sorted_tasks:
+            if remaining_budget <= 0:
+                break
+
+            remaining_estimate = task["remaining_estimated_hours"]
+            recommended_hours = min(
+                remaining_estimate if remaining_estimate is not None else 1.0,
+                remaining_budget,
+            )
+            if recommended_hours <= 0:
+                continue
+
+            priority = str(task["priority"]).lower()
+            if priority not in priority_scores:
+                priority = "medium"
+
+            due_date = (
+                date.fromisoformat(task["due_date"])
+                if task["due_date"]
+                else None
+            )
+            days_until_due = (
+                (due_date - request.planning_date).days
+                if due_date
+                else None
+            )
+            deadline_score = (
+                60 if days_until_due is not None and days_until_due < 0 else
+                50 if days_until_due == 0 else
+                35 if days_until_due is not None and days_until_due <= 3 else
+                20 if days_until_due is not None and days_until_due <= 7 else 0
+            )
+            urgency_score = min(
+                100,
+                priority_scores[priority]
+                + deadline_score
+                + (5 if task["status"] == "in_progress" else 0),
+            )
+            recommendations.append({
+                "task_id": task["task_id"],
+                "title": task["title"],
+                "recommended_priority": priority,
+                "urgency_score": urgency_score,
+                "recommended_hours": recommended_hours,
+                "recommendation_rank": len(recommendations) + 1,
+                "reasoning": (
+                    "Ranked locally using task priority, deadline, and status "
+                    "because Gemini is unavailable."
+                ),
+                "suggested_action": (
+                    "Continue the remaining work on this task."
+                    if task["status"] == "in_progress"
+                    else "Start this task and review its remaining estimate."
+                ),
+            })
+            remaining_budget -= recommended_hours
+
+        return TaskRecommendationResponse(
+            planning_date=request.planning_date,
+            available_hours=request.available_hours,
+            total_recommendations=len(recommendations),
+            summary=(
+                "Gemini was unavailable; these recommendations were ranked "
+                "locally by priority, deadline, and task status."
+            ),
+            recommendations=recommendations,
+        )
 
     @staticmethod
     def generate_recommendations(
@@ -139,7 +247,17 @@ Do not include Markdown code fences.
 """
 
         # 5. Generate Gemini response
-        ai_response = AIService.generate_response(prompt)
+        try:
+            ai_response = AIService.generate_response(prompt)
+        except (ValueError, APIError) as exc:
+            logger.warning(
+                "Gemini task recommendations unavailable; using local ranking (%s)",
+                type(exc).__name__,
+            )
+            return TaskRecommendationService._build_local_recommendations(
+                eligible_tasks,
+                request,
+            )
 
         # 6. Parse JSON
         try:

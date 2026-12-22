@@ -46,15 +46,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
-
-# Importing the models here ensures database-backed service tests and
-# standalone API processes share the same initialized schema.
-from app.models.user import User  # noqa: E402,F401
-from app.models.project import Project  # noqa: E402,F401
-from app.models.task import Task  # noqa: E402,F401
-from app.models.task_time_entry import TaskTimeEntry  # noqa: E402,F401
-from app.models.project_conversation import ProjectConversation  # noqa: E402,F401
-from app.models.project_conversation_message import ProjectConversationMessage  # noqa: E402,F401
-
-Base.metadata.create_all(bind=engine)

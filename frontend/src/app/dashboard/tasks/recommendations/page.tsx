@@ -154,7 +154,7 @@ export default function TaskRecommendationsPage() {
             <div>
               <label
                 htmlFor="availableHours"
-                className="mb-2 block text-sm font-medium text-gray-700"
+                className="mb-2 block text-sm font-medium text-black"
               >
                 Available working hours
               </label>
@@ -170,10 +170,11 @@ export default function TaskRecommendationsPage() {
                 onChange={(event) =>
                   setAvailableHours(event.target.value)
                 }
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                placeholder="e.g. 8"
+                className="scheme-light w-full rounded-lg border border-gray-300 px-4 py-2.5 text-black placeholder:text-black outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
               />
 
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-black">
                 Enter a value between 0 and 24 hours.
               </p>
             </div>
@@ -181,7 +182,7 @@ export default function TaskRecommendationsPage() {
             <div>
               <label
                 htmlFor="planningDate"
-                className="mb-2 block text-sm font-medium text-gray-700"
+                className="mb-2 block text-sm font-medium text-black"
               >
                 Planning date
               </label>
@@ -194,7 +195,7 @@ export default function TaskRecommendationsPage() {
                 onChange={(event) =>
                   setPlanningDate(event.target.value)
                 }
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                className="scheme-light w-full rounded-lg border border-gray-300 px-4 py-2.5 text-black placeholder:text-black outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
               />
             </div>
           </div>
@@ -209,7 +210,7 @@ export default function TaskRecommendationsPage() {
               className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
             />
 
-            <span className="text-sm text-gray-700">
+            <span className="text-sm text-black">
               Include tasks that are already in progress
             </span>
           </label>

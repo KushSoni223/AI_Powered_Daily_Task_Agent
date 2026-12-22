@@ -19,6 +19,8 @@ tracking, productivity insights, and AI-assisted planning.
 AI-powered generation uses Gemini when `GEMINI_API_KEY` is configured. Some
 planning and analysis features have local fallbacks when the key is absent;
 those fallback results are rule-based rather than AI-generated.
+Login access tokens expire after one day by default. Set
+`ACCESS_TOKEN_EXPIRE_MINUTES` to customize that lifetime.
 
 ## Requirements
 
