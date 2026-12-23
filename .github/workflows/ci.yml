@@ -114,6 +114,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set image build metadata
+        run: |
+          echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -135,6 +139,10 @@ jobs:
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          build-args: |
+            APP_VERSION=1.0.0
+            GIT_COMMIT=${{ github.sha }}
+            BUILD_DATE=${{ env.BUILD_DATE }}
           tags: |
             ghcr.io/kushsoni223/ai-powered-daily-task-agent-backend:latest
             ghcr.io/kushsoni223/ai-powered-daily-task-agent-backend:${{ github.sha }}
@@ -150,6 +158,9 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           build-args: |
             NEXT_PUBLIC_API_URL=/api
+            APP_VERSION=1.0.0
+            GIT_COMMIT=${{ github.sha }}
+            BUILD_DATE=${{ env.BUILD_DATE }}
           tags: |
             ghcr.io/kushsoni223/ai-powered-daily-task-agent-frontend:latest
             ghcr.io/kushsoni223/ai-powered-daily-task-agent-frontend:${{ github.sha }}

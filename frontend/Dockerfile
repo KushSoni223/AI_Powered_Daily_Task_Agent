@@ -27,6 +27,16 @@ RUN npm run build
 
 # Stage 3: Production runner
 FROM node:22-alpine AS runner
+ARG APP_VERSION=1.0.0
+ARG GIT_COMMIT=unknown
+ARG BUILD_DATE=unknown
+
+LABEL org.opencontainers.image.title="AI Daily Task Agent Frontend" \
+      org.opencontainers.image.description="Next.js frontend for AI Daily Task Agent" \
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.revision="${GIT_COMMIT}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.source="https://github.com/kushsoni223/AI_Powered_Daily_Task_Agent"
 
 WORKDIR /app
 

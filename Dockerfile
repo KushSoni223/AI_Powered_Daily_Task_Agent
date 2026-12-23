@@ -1,4 +1,14 @@
 FROM python:3.12-slim
+ARG APP_VERSION=1.0.0
+ARG GIT_COMMIT=unknown
+ARG BUILD_DATE=unknown
+
+LABEL org.opencontainers.image.title="AI Daily Task Agent Backend" \
+      org.opencontainers.image.description="FastAPI backend for AI Daily Task Agent" \
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.revision="${GIT_COMMIT}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.source="https://github.com/kushsoni223/AI_Powered_Daily_Task_Agent"
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
