@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Sparkles, Brain } from "lucide-react";
 
@@ -16,7 +16,7 @@ import {
   BrainCircuit,
 } from "lucide-react";
 
-import { Task, TaskStatus } from "@/src/types";
+import { Task } from "@/src/types";
 
 import {
   getTasks,
@@ -77,11 +77,11 @@ export default function TasksPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const loadTasks = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError("");
+  useEffect(() => {
+  let cancelled = false;
 
+  const fetchData = async () => {
+    try {
       let data: Task[] = [];
 
       switch (selectedFilter) {
@@ -94,7 +94,6 @@ export default function TasksPage() {
           data = allTasks.filter(
             (task) => task.status === selectedFilter
           );
-
           break;
         }
 
@@ -118,18 +117,42 @@ export default function TasksPage() {
           data = await getTasks();
       }
 
-      setTasks(data);
+      if (!cancelled) {
+        setTasks(data);
+        setError("");
+      }
     } catch {
-      setError("Unable to load tasks. Please try again.");
-      setTasks([]);
+      if (!cancelled) {
+        setError("Unable to load tasks. Please try again.");
+        setTasks([]);
+      }
     } finally {
-      setIsLoading(false);
+      if (!cancelled) {
+        setIsLoading(false);
+      }
     }
-  }, [selectedFilter]);
+  };
 
-  useEffect(() => {
-    loadTasks();
-  }, [loadTasks, refreshKey]);
+  void fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, [selectedFilter, refreshKey]);
+
+  const handleRefresh = () => {
+  setIsLoading(true);
+  setError("");
+  setRefreshKey((value) => value + 1);
+};
+
+const handleFilterChange = (filter: TaskFilter) => {
+  if (filter === selectedFilter) return;
+
+  setIsLoading(true);
+  setError("");
+  setSelectedFilter(filter);
+};
 
   const handleDelete = async (taskId: number) => {
     const confirmed = window.confirm(
@@ -194,7 +217,7 @@ export default function TasksPage() {
 
         <div className="flex gap-2">
           <button
-            onClick={() => setRefreshKey((value) => value + 1)}
+            onClick={handleRefresh}
             disabled={isLoading}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-100 disabled:opacity-50"
           >
@@ -267,7 +290,7 @@ export default function TasksPage() {
           {filters.map((filter) => (
             <button
               key={filter.value}
-              onClick={() => setSelectedFilter(filter.value)}
+              onClick={() => handleFilterChange(filter.value)}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
                 selectedFilter === filter.value
                   ? "bg-blue-600 text-white"
@@ -304,7 +327,7 @@ export default function TasksPage() {
           <p>{error}</p>
 
           <button
-            onClick={() => setRefreshKey((value) => value + 1)}
+            onClick={handleRefresh}
             className="ml-auto font-semibold underline"
           >
             Retry

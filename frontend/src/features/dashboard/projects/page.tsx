@@ -24,24 +24,48 @@ export default function ProjectsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadProjects = async () => {
-    try {
-      setIsLoading(true);
-      setError("");
+  useEffect(() => {
+  let cancelled = false;
 
+  const fetchData = async () => {
+    try {
       const data = await getProjects();
 
-      setProjects(data);
+      if (!cancelled) {
+        setProjects(data);
+        setError("");
+      }
     } catch {
-      setError("Unable to load projects. Please try again.");
+      if (!cancelled) {
+        setError("Unable to load projects. Please try again.");
+      }
     } finally {
-      setIsLoading(false);
+      if (!cancelled) {
+        setIsLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
+  void fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
+const handleRetry = async () => {
+  setIsLoading(true);
+  setError("");
+
+  try {
+    const data = await getProjects();
+    setProjects(data);
+  } catch {
+    setError("Unable to load projects. Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const formatDate = (value: string | null) => {
     if (!value) return "Not set";
@@ -113,7 +137,7 @@ export default function ProjectsPage() {
           </div>
 
           <button
-            onClick={loadProjects}
+            onClick={handleRetry}
             className="mt-3 text-sm font-semibold text-red-700 underline"
           >
             Try again

@@ -9,7 +9,7 @@ services:
     environment:
       POSTGRES_DB: ai_daily_task_agent
       POSTGRES_USER: appuser
-      POSTGRES_PASSWORD: daily_task_agent_db_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD first}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -27,7 +27,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql+psycopg://appuser:daily_task_agent_db_password@db:5432/ai_daily_task_agent
+      DATABASE_URL: postgresql+psycopg://appuser:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD first}@db:5432/ai_daily_task_agent
       SECRET_KEY: ${SECRET_KEY}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}

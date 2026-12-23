@@ -1,7 +1,15 @@
 
+import os
+import pytest
+
 from app.services.ai_service import AIService
 
 
+@pytest.mark.integration
+@pytest.mark.skipif(
+    not os.getenv("GEMINI_API_KEY"),
+    reason="Gemini API key is not configured."
+)
 def test_gemini_connection():
 
     prompt = """
@@ -13,12 +21,6 @@ def test_gemini_connection():
 
     response = AIService.generate_response(prompt)
 
-    print("\nGemini Response:")
-    print(response)
-
+    assert response is not None
     assert isinstance(response, str)
-    assert len(response) > 0
-
-
-if __name__ == "__main__":
-    test_gemini_connection()
+    assert len(response.strip()) > 0

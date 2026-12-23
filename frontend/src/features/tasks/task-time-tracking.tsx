@@ -55,28 +55,55 @@ export default function TaskTimeTracking({ taskId }: Props) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const loadTimeData = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError("");
+ const fetchTimeData = useCallback(async () => {
+  try {
+    const [entryData, analysisData] = await Promise.all([
+      getTaskTimeEntries(taskId),
+      analyzeTaskTime(taskId),
+    ]);
 
+    setEntries(entryData);
+    setAnalysis(analysisData);
+    setError("");
+  } catch {
+    setError("Unable to load time-tracking information.");
+  } finally {
+    setIsLoading(false);
+  }
+}, [taskId]);
+
+useEffect(() => {
+  let cancelled = false;
+
+  const fetchData = async () => {
+    try {
       const [entryData, analysisData] = await Promise.all([
         getTaskTimeEntries(taskId),
         analyzeTaskTime(taskId),
       ]);
 
-      setEntries(entryData);
-      setAnalysis(analysisData);
+      if (!cancelled) {
+        setEntries(entryData);
+        setAnalysis(analysisData);
+        setError("");
+      }
     } catch {
-      setError("Unable to load time-tracking information.");
+      if (!cancelled) {
+        setError("Unable to load time-tracking information.");
+      }
     } finally {
-      setIsLoading(false);
+      if (!cancelled) {
+        setIsLoading(false);
+      }
     }
-  }, [taskId]);
+  };
 
-  useEffect(() => {
-    loadTimeData();
-  }, [loadTimeData]);
+  void fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, [taskId]);
 
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
@@ -113,7 +140,7 @@ export default function TaskTimeTracking({ taskId }: Props) {
 
       setSuccess("Time entry added successfully.");
 
-      await loadTimeData();
+      await fetchTimeData();
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const detail = err.response?.data?.detail;
@@ -148,7 +175,7 @@ export default function TaskTimeTracking({ taskId }: Props) {
 
       setSuccess("Time entry deleted successfully.");
 
-      await loadTimeData();
+      await fetchTimeData();
     } catch {
       setError("Unable to delete this time entry.");
     } finally {

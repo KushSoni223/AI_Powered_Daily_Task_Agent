@@ -30,7 +30,9 @@ export default function EditTaskPage() {
 
   const taskId = Number(params.taskId);
 
-  const [isLoading, setIsLoading] = useState(true);
+const [loadedTaskId, setLoadedTaskId] = useState<number | null>(null);
+
+const isValidTaskId = Number.isInteger(taskId) && taskId > 0;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -43,40 +45,46 @@ export default function EditTaskPage() {
     due_date: "",
   });
 
-  useEffect(() => {
-    if (!Number.isInteger(taskId) || taskId <= 0) {
-      setError("Invalid task ID.");
-      setIsLoading(false);
-      return;
-    }
+ useEffect(() => {
+  if (!isValidTaskId) return;
 
-    const loadTask = async () => {
-      try {
-        setIsLoading(true);
-        setError("");
+  let cancelled = false;
 
-        const task: Task = await getTaskById(taskId);
+  const loadTask = async () => {
+    try {
+      const task: Task = await getTaskById(taskId);
 
-        setFormData({
-          title: task.title,
-          description: task.description ?? "",
-          status: task.status,
-          priority: task.priority,
-          estimated_hours:
-            task.estimated_hours !== null
-              ? String(task.estimated_hours)
-              : "",
-          due_date: task.due_date ?? "",
-        });
-      } catch {
+      if (cancelled) return;
+
+      setError("");
+      setFormData({
+        title: task.title,
+        description: task.description ?? "",
+        status: task.status,
+        priority: task.priority,
+        estimated_hours:
+          task.estimated_hours !== null
+            ? String(task.estimated_hours)
+            : "",
+        due_date: task.due_date ?? "",
+      });
+    } catch {
+      if (!cancelled) {
         setError("Unable to load task. Please try again.");
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } finally {
+      if (!cancelled) {
+        setLoadedTaskId(taskId);
+      }
+    }
+  };
 
-    loadTask();
-  }, [taskId]);
+  void loadTask();
+
+  return () => {
+    cancelled = true;
+  };
+}, [taskId, isValidTaskId]);
 
   const handleChange = (
     field: keyof typeof formData,
@@ -143,7 +151,18 @@ export default function EditTaskPage() {
     }
   };
 
-  if (isLoading) {
+  if (!isValidTaskId) {
+  return (
+    <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">
+      Invalid task ID.
+      <Link href="/dashboard/tasks" className="ml-2 underline">
+        Back to Tasks
+      </Link>
+    </div>
+  );
+}
+
+  if (loadedTaskId !== taskId) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center">
         <RefreshCw className="h-8 w-8 animate-spin text-blue-600" />

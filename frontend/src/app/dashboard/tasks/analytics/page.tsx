@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
-  BarChart3,
   CheckCircle2,
   Clock3,
   ListTodo,
@@ -22,24 +21,54 @@ export default function TaskAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadAnalytics = useCallback(async () => {
+ const fetchAnalytics = useCallback(async () => {
+  try {
+    const data = await getTaskAnalytics();
+    setAnalytics(data);
+    setError("");
+  } catch (err) {
+    console.error("Failed to load task analytics:", err);
+    setError("Unable to load task analytics. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+}, []);
+
+useEffect(() => {
+  let cancelled = false;
+
+  const fetchData = async () => {
     try {
-      setLoading(true);
-      setError("");
-
       const data = await getTaskAnalytics();
-      setAnalytics(data);
-    } catch (err) {
-      console.error("Failed to load task analytics:", err);
-      setError("Unable to load task analytics. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
-  useEffect(() => {
-    void loadAnalytics();
-  }, [loadAnalytics]);
+      if (!cancelled) {
+        setAnalytics(data);
+        setError("");
+      }
+    } catch (err) {
+      if (!cancelled) {
+        console.error("Failed to load task analytics:", err);
+        setError("Unable to load task analytics. Please try again.");
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  };
+
+  void fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
+const handleRetry = () => {
+  setLoading(true);
+  setError("");
+  void fetchAnalytics();
+};
 
   const formatHours = (hours: number) => `${hours.toFixed(1)} hrs`;
 
@@ -93,7 +122,7 @@ export default function TaskAnalyticsPage() {
         </p>
 
         <button
-          onClick={() => void loadAnalytics()}
+          onClick={handleRetry}
           className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
         >
           Try Again
@@ -148,7 +177,7 @@ export default function TaskAnalyticsPage() {
 
         <div className="flex gap-3">
           <button
-            onClick={() => void loadAnalytics()}
+            onClick={() => void fetchAnalytics()}
             className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             <RefreshCw className="h-4 w-4" />

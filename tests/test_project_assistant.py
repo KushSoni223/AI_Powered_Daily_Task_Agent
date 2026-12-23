@@ -6,7 +6,7 @@ from app.services.project_assistant_service import (
 )
 
 
-def test_project_assistant():
+def test_project_assistant(project_document_index):
 
     request = ProjectAssistantRequest(
         question="Which technology is used for backend development?",

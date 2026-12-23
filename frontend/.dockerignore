@@ -1,11 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
 
-node_modules
-.next
-.git
-.gitignore
-.DS_Store
-*.log
-coverage
 .env
 .env.*
 !.env.example
+
+*.log
+.DS_Store
+.vscode/
+.idea/

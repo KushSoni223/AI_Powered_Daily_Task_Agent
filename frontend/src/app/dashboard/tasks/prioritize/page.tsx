@@ -11,28 +11,59 @@ export default function PrioritizeTasksPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = async () => {
-    setLoading(true);
+  const fetchPrioritizedTasks = async () => {
+  try {
+    const data = await getPrioritizedTasks();
+    setResult(data);
     setError("");
+  } catch {
+    setError("Unable to prioritize tasks.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleRefresh = async () => {
+  setLoading(true);
+  setError("");
+  await fetchPrioritizedTasks();
+};
+
+useEffect(() => {
+  let cancelled = false;
+
+  const fetchData = async () => {
     try {
-      setResult(await getPrioritizedTasks());
+      const data = await getPrioritizedTasks();
+
+      if (!cancelled) {
+        setResult(data);
+        setError("");
+      }
     } catch {
-      setError("Unable to prioritize tasks.");
+      if (!cancelled) {
+        setError("Unable to prioritize tasks.");
+      }
     } finally {
-      setLoading(false);
+      if (!cancelled) {
+        setLoading(false);
+      }
     }
   };
 
-  useEffect(() => {
-    void load();
-  }, []);
+  void fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   return (
     <div className="space-y-6">
       <Link href="/dashboard/tasks" className="inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft className="h-4 w-4" />Back to Tasks</Link>
       <div className="flex items-center justify-between gap-4">
         <div><p className="text-sm font-medium text-purple-600">AI PRIORITIZATION</p><h1 className="mt-2 text-2xl font-bold text-slate-900">Prioritized Tasks</h1></div>
-        <button onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />Refresh</button>
+        <button onClick={handleRefresh} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />Refresh</button>
       </div>
       {error && <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</div>}
       {loading ? <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">Prioritizing tasks...</div> : result && (

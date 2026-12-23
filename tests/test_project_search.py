@@ -4,7 +4,7 @@ from app.services.project_assistant_service import (
 )
 
 
-def test_semantic_search():
+def test_semantic_search(project_document_index):
 
     question = (
         "Which technology is used for backend development?"

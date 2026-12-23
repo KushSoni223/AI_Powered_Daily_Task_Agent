@@ -44,33 +44,42 @@ export default function TaskDetailsPage() {
   const taskId = Number(params.taskId);
 
   const [task, setTask] = useState<Task | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+const [loadedTaskId, setLoadedTaskId] = useState<number | null>(null);
+
+const isValidTaskId = Number.isInteger(taskId) && taskId > 0;
   const [error, setError] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (!Number.isInteger(taskId) || taskId <= 0) {
-      setError("Invalid task ID.");
-      setIsLoading(false);
-      return;
-    }
+  if (!isValidTaskId) return;
 
-    const loadTask = async () => {
-      try {
-        setIsLoading(true);
-        setError("");
+  let cancelled = false;
 
-        const data = await getTaskById(taskId);
-        setTask(data);
-      } catch {
+  const loadTask = async () => {
+    try {
+      const data = await getTaskById(taskId);
+
+      if (cancelled) return;
+
+      setError("");
+      setTask(data);
+    } catch {
+      if (!cancelled) {
         setError("Unable to load task details. Please try again.");
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } finally {
+      if (!cancelled) {
+        setLoadedTaskId(taskId);
+      }
+    }
+  };
 
-    loadTask();
-  }, [taskId]);
+  void loadTask();
+
+  return () => {
+    cancelled = true;
+  };
+}, [taskId, isValidTaskId]);
 
   const handleDelete = async () => {
     if (!task) return;
@@ -106,7 +115,20 @@ export default function TaskDetailsPage() {
     );
   };
 
-  if (isLoading) {
+  if (!isValidTaskId) {
+  return (
+    <div className="space-y-4">
+      <Link href="/dashboard/tasks">
+        Back to Tasks
+      </Link>
+      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">
+        Invalid task ID.
+      </div>
+    </div>
+  );
+}
+
+  if (loadedTaskId !== taskId) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center">
         <RefreshCw className="h-8 w-8 animate-spin text-blue-600" />
