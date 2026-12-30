@@ -1,0 +1,24 @@
+artifact_path: /Users/techtic/Kush/Python/Porhhect Pratice Roadmap Latest Dec 2026/AI_Powered_Daily_Task_Agent/mlruns/1/models/m-f8a896becf65406a9d29a1204d0a6074/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.15
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.10.0
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+mlflow_version: 3.19.0
+model_id: m-f8a896becf65406a9d29a1204d0a6074
+model_size_bytes: 7635877
+model_uuid: m-f8a896becf65406a9d29a1204d0a6074
+prompts: null
+run_id: 80a897ed285741b092e785761ca250ac
+utc_time_created: '2026-12-24 06:32:01.298238'

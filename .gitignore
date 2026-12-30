@@ -32,3 +32,18 @@ storage/project_documents/
 
 # OS files
 .DS_Store
+mlops-venv/
+# MLOps experiment tracking
+mlops/mlruns/
+mlops/reports/
+# MLOps tracking database and artifacts
+mlops/mlflow.db
+mlops/mlflow.db-shm
+mlops/mlflow.db-wal
+mlartifacts/
+mlops/mlartifacts/
+
+# MLOps prediction monitoring data
+mlops/monitoring/predictions.db
+mlops/monitoring/predictions.db-shm
+mlops/monitoring/predictions.db-wal
